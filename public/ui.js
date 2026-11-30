@@ -312,7 +312,10 @@
       return core.filterEligible(this.poolIdx(), S.budget);
     },
     themeChanged() { mark(['theme']); },
-    tokenNow() { return Date.now() + '|' + JSON.stringify([S.budget, S.models, S.yearMin, S.yearMax, S.mileMin, S.mileMax, S.region, S.focusModel, S.gapMinN]); },
+    filterKey() {
+      return JSON.stringify([S.budget, S.models, S.yearMin, S.yearMax, S.mileMin, S.mileMax, S.region, S.focusModel, S.gapMinN]);
+    },
+    tokenNow() { return this.filterKey(); },
   };
 
   root.UI = {

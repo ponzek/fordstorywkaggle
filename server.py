@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-server.py -- Small local Flask server for "Beyond Ford" keeping API keys private
-and powering the AI Chart Explainer & Best-Case Scenario (/api/explain).
+server.py -- Small local Flask server for "Beyond Ford" keeping API keys private,
+serving ONLY the dedicated `public/` folder, and powering the AI Chart Explainer
+& Best-Case Scenario (/api/explain).
 
 Supports Google Gemini (default: gemini-3.5-flash-lite) and optional OpenAI fallback
-(default: gpt-4o-mini), verifying every AI reply against live chart numbers.
+(default: gpt-4o-mini), screening every AI reply against calculated chart numbers.
 
 Usage:
     1. Copy .env.example to .env and paste GEMINI_API_KEY (and/or OPENAI_API_KEY)
@@ -14,12 +15,15 @@ Usage:
 import json
 import os
 import pathlib
+from pathlib import PurePosixPath
 
 from dotenv import load_dotenv
 from flask import Flask, jsonify, request, send_from_directory
 import requests
 
 ROOT = pathlib.Path(__file__).resolve().parent
+PUBLIC_DIR = ROOT / "public"
+ALLOWED_STATIC_EXTS = {".html", ".css", ".js", ".svg", ".png", ".ico", ".json"}
 load_dotenv(ROOT / ".env")
 
 DEFAULT_GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
@@ -30,7 +34,7 @@ GEMINI_FALLBACKS = [
 ]
 DEFAULT_OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
 
-app = Flask(__name__, static_folder=str(ROOT), static_url_path="")
+app = Flask(__name__, static_folder=None)
 
 
 def get_gemini_key() -> str:
@@ -173,14 +177,24 @@ def call_openai(prompt: str, key: str, model_name: str):
 
 @app.get("/")
 def index():
-    return send_from_directory(ROOT, "index.html")
+    return send_from_directory(PUBLIC_DIR, "index.html")
 
 
 @app.get("/<path:filename>")
 def static_files(filename: str):
-    if filename.startswith(".") or ".env" in filename:
+    rel = filename.replace("\\", "/").lstrip("/")
+    parts = PurePosixPath(rel).parts
+    if not rel or any(part in ("", ".", "..") or part.startswith(".") for part in parts):
         return jsonify({"error": "Forbidden"}), 403
-    return send_from_directory(ROOT, filename)
+    pub_root = PUBLIC_DIR.resolve()
+    target = (PUBLIC_DIR / rel).resolve()
+    try:
+        target.relative_to(pub_root)
+    except ValueError:
+        return jsonify({"error": "Forbidden"}), 403
+    if target.suffix.lower() not in ALLOWED_STATIC_EXTS or not target.is_file():
+        return jsonify({"error": "Not found"}), 404
+    return send_from_directory(PUBLIC_DIR, rel)
 
 
 @app.get("/api/health")

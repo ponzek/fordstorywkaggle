@@ -41,8 +41,8 @@
     if (document.activeElement !== mpgNum) mpgNum.value = isFinite(f.customMpg) ? f.customMpg.toFixed(1) : '';
 
     $('v8-car-banner').textContent = f.carLabel
-      ? `Selected row: ${f.carLabel} · EPA compact SUV ref ${f.customMpg.toFixed(1)} MPG`
-      : 'No listing row selected yet — select a row in View 9 to load its model EPA reference MPG.';
+      ? `Selected row: ${f.carLabel} · Model-level EPA assumed MPG: ${f.customMpg.toFixed(1)} MPG (not a per-car measurement)`
+      : 'No listing row selected yet — select a row in View 9 to load its model-level EPA assumed MPG.';
 
     const validCustom = core.fuelCost(f.miles, f.customMpg, f.price);
     if (!validCustom.ok) {

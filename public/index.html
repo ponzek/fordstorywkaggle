@@ -10,14 +10,19 @@
 
 <header class="masthead">
   <button class="btn theme-btn" id="theme-btn" aria-label="Switch between light and dark theme">Dark theme</button>
-  <h1>Beyond Ford: Exploring Affordable Used-Car Alternatives in the United States</h1>
+  <h1>Beyond Ford</h1>
+  <p class="subtitle">Exploring Affordable Used-Car Alternatives in the United States</p>
   <p class="lede">
-    What are the alternatives to a used <strong>Ford Escape</strong> for a U.S. shopper on a budget?
-    Nine connected views compare <strong>five compact SUVs</strong> (2016–2019, up to 125,000 miles, clean title)
-    across budget fit, price spread, model years, odometer mileage, matched price gaps, U.S. Census regions,
-    reported condition, estimated fuel cost, and actual historical listings.
+    Compare <strong>five U.S. compact SUVs</strong> (2016–2019, ≤125,000 mi, clean title) against the <strong>Ford Escape</strong>
+    across budget fit, price spread, model years, mileage, matched gaps, regions, condition, fuel cost, and listings.
   </p>
   <div class="trust-bar" id="trust-bar"></div>
+  <nav class="act-nav" aria-label="Jump to story acts">
+    <a href="#act-1">Act 1: Budget &amp; Spread (1–3)</a>
+    <a href="#act-2">Act 2: Mileage, Gaps &amp; Regions (4–6)</a>
+    <a href="#act-3">Act 3: Condition, Fuel &amp; Listings (7–9)</a>
+    <a href="#ai-explainer">AI Explainer</a>
+  </nav>
   <div class="preview-banner" id="preview-banner" hidden></div>
 </header>
 
@@ -74,9 +79,9 @@
 <main>
 
   <!-- ======================= ACT 1: SET A BUDGET (VIEWS 1-3) ======================= -->
-  <div class="act">
+  <div class="act" id="act-1">
     <h2>Act 1: Set a budget — which compact SUVs fit?</h2>
-    <p>Start with a $15,000 asking-price cap across historical U.S. Craigslist listings (<span id="act1-dates">historical snapshot</span>)
+    <p>Start with a $15,000 asking-price cap across U.S. Craigslist listings (<span id="act1-dates">historical snapshot</span>)
       and watch how changing the cap unlocks non-Ford alternatives, typical prices, and model-year bands.</p>
   </div>
 
@@ -100,7 +105,7 @@
     </div>
     <div class="notes">
       <div><h4>What it shows</h4><p>Cumulative step lines show qualifying / total filtered listings for each compact SUV as the dollar cap rises.</p></div>
-      <div><h4>Second-source check</h4><p>Compares Craigslist (Reese v10) with CarGurus (Mital Sep 2020) under shared 2016–2019, ≤125,000 mi, $2k–$60k filters.</p></div>
+      <div><h4>Historical comparison</h4><p>Compares Fall 2026 Craigslist with CarGurus (Mital 2017–2020, earlier historical period context) under shared 2016–2019, ≤125,000 mi, $2k–$60k filters; Craigslist no-title totals use the same ID/VIN deduplication.</p></div>
       <div><h4>Why this form</h4><p>Both counts and shares sit alongside the step lines so small groups never masquerade as large markets.</p></div>
     </div>
   </section>
@@ -152,7 +157,7 @@
   </section>
 
   <!-- ======================= ACT 2: COMPARE SIMILAR CARS (VIEWS 4-6) ======================= -->
-  <div class="act">
+  <div class="act" id="act-2">
     <h2>Act 2: Compare similar cars — mileage, matched gaps, and regions</h2>
     <p>Move from high-level medians down to individual odometer–price records, apples-to-apples year-and-mileage price gaps against the Ford Escape, and U.S. regional availability.</p>
   </div>
@@ -210,7 +215,7 @@
       <div class="strata-box" id="v5-strata" hidden></div>
     </div>
     <div class="notes">
-      <div><h4>What it shows</h4><p>Controls for model year and 25k-mile band so a low-mileage Escape isn’t compared unfairly to a high-mileage alternative.</p></div>
+      <div><h4>What it shows</h4><p>Controls for model year and 25k-mile band so a low-mileage Escape isn’t compared unfairly to a high-mileage alternative; this controls for age and mileage only, not reliability or best car to buy.</p></div>
       <div><h4>Sensitivity check</h4><p>Toggle 10, 15, or 20 minimum listings per matching group to confirm gaps are not artifacts of one cutoff.</p></div>
       <div><h4>Connected drill-down</h4><p>Click any matching year &amp; mileage group inside the breakdown to highlight those exact cars in View 4 and filter View 9.</p></div>
     </div>
@@ -239,7 +244,7 @@
   </section>
 
   <!-- ======================= ACT 3: EVIDENCE & TRADE-OFFS (VIEWS 7-9) ======================= -->
-  <div class="act">
+  <div class="act" id="act-3">
     <h2>Act 3: Check condition, fuel costs, and the actual listings</h2>
     <p>Inspect seller-reported condition mix, test hypothetical annual fuel spending, and verify every pattern in the individual historical listings.</p>
   </div>
@@ -313,7 +318,7 @@
     </div>
     <div class="notes">
       <div><h4>What it shows</h4><p>Bars anchored at $0 show how annual driving and fuel economy change yearly fuel bills (e.g., 12,000 mi/yr at 25 MPG and $3.50/gal = $1,680/yr).</p></div>
-      <div><h4>Assumptions labeled</h4><p>Because Craigslist lacks exact drivetrain/trim on every row, benchmark bars use labeled 20/25/30 MPG assumptions and FuelEconomy.gov model defaults.</p></div>
+      <div><h4>Assumptions labeled</h4><p>MPG figures are model-level assumptions (20/25/30 MPG benchmarks and FuelEconomy.gov model defaults), not measurements from individual listed vehicles.</p></div>
       <div><h4>Scope limit</h4><p>Estimate covers fuel cost only; insurance, repairs, financing, and taxes are excluded.</p></div>
     </div>
   </section>
@@ -347,12 +352,12 @@
     </div>
   </section>
 
-  <!-- ======================= GEMINI AI EXPLAINER + BEST-CASE SCENARIO ======================= -->
+  <!-- ======================= CHART SUMMARY + AI NARRATIVE EXPLAINER ======================= -->
   <section class="explainer-wrap" id="ai-explainer" aria-labelledby="ai-title">
     <div class="view-head">
-      <span class="view-num">AI + Local</span>
-      <h3 id="ai-title">Gemini AI Chart Explainer &amp; Best-Case Scenario</h3>
-      <p>Ask what the current chart is saying or request the best-case affordable scenario. Every Gemini response is checked against the live verified chart numbers—if Gemini is unavailable or disagrees with the chart, a verified local caption takes over automatically.</p>
+      <span class="view-num">Calculated + AI</span>
+      <h3 id="ai-title">Calculated Chart Summary &amp; AI Narrative Explainer</h3>
+      <p>Numeric facts come directly from our chart calculations (<code>core.js</code>). When run via local <code>server.py</code> with an API key, Gemini or OpenAI drafts a plain-language summary screened for matching fact IDs and dollar figures; in static hosting or if screening fails, the deterministic calculated summary appears.</p>
     </div>
     <div class="explainer-card">
       <div class="explainer-head">

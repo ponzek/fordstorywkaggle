@@ -375,9 +375,10 @@
       }
 
       // Best-case scenario computation from verified current numbers:
-      // 1) Among non-Ford alternatives, find lowest median asking price or highest in-budget share
+      // 1) Distinguish highest budget-share alt vs highest raw-count alt / lowest-median alt
       const activeAlternatives = spreads.filter((s) => s.model !== 'Ford Escape' && s.n > 0);
       const bestShareAlt = [...activeAlternatives].sort((a, b) => (b.pct || 0) - (a.pct || 0))[0] || null;
+      const mostCountAlt = [...activeAlternatives].sort((a, b) => (b.qualify - a.qualify) || ((b.pct || 0) - (a.pct || 0)))[0] || null;
       const cheapestMedAlt = [...activeAlternatives].sort((a, b) => (a.median || Infinity) - (b.median || Infinity))[0] || null;
 
       // 2) Best qualifying non-Ford listing (lowest price, tie-break lowest mileage)
@@ -414,13 +415,23 @@
 
       let bestCase = 'No qualifying non-Ford alternative is in budget under the current filters.';
       if (bestShareAlt && bestListing) {
+        const bestMedPart = bestShareAlt.median != null
+          ? `; median $${Math.round(bestShareAlt.median).toLocaleString()}`
+          : '';
+        let altNote = '';
+        if (mostCountAlt && mostCountAlt.model !== bestShareAlt.model) {
+          const mcMed = mostCountAlt.median != null ? `; median $${Math.round(mostCountAlt.median).toLocaleString()}` : '';
+          altNote = ` By listing volume, ${mostCountAlt.model} offers the most qualifying non-Ford options (${mostCountAlt.qualify}/${mostCountAlt.n}, ${mostCountAlt.shareLabel}${mcMed}).`;
+        } else if (cheapestMedAlt && cheapestMedAlt.model !== bestShareAlt.model && cheapestMedAlt.median != null) {
+          altNote = ` ${cheapestMedAlt.model} has the lowest non-Ford median price ($${Math.round(cheapestMedAlt.median).toLocaleString()}).`;
+        }
         const gapPart = bestGap
           ? ` In matched year-and-mileage groups, ${bestGap.model} tracks ${bestGap.gap >= 0 ? '+' : '-'}$${Math.round(Math.abs(bestGap.gap)).toLocaleString()} vs. Ford Escape across ${bestGap.strataCount} qualifying strata.`
           : '';
         const regPart = bestReg
           ? ` Regionally, ${bestReg.region} offers the highest share for ${regAvail.model} (${bestReg.qualify}/${bestReg.total}, ${bestReg.label}).`
           : '';
-        bestCase = `Best-case non-Ford availability: ${bestShareAlt.model} has the highest budget fit among non-Ford SUVs (${bestShareAlt.qualify}/${bestShareAlt.total}, ${bestShareAlt.shareLabel}; median $${Math.round(cheapestMedAlt.median).toLocaleString()} for ${cheapestMedAlt.model}). Lowest-price qualifying non-Ford listing: ${bestListing.year} ${bestListing.model} in ${bestListing.state} at $${bestListing.price.toLocaleString()} with ${bestListing.miles.toLocaleString()} mi (${bestListing.condition}).${gapPart}${regPart}`;
+        bestCase = `Best-case non-Ford availability: ${bestShareAlt.model} has the highest budget share among non-Ford SUVs (${bestShareAlt.qualify}/${bestShareAlt.n}, ${bestShareAlt.shareLabel}${bestMedPart}).${altNote} Lowest-price qualifying non-Ford listing: ${bestListing.year} ${bestListing.model} in ${bestListing.state} at $${bestListing.price.toLocaleString()} with ${bestListing.miles.toLocaleString()} mi (${bestListing.condition}).${gapPart}${regPart}`;
       }
 
       const verifiedFacts = [
@@ -463,6 +474,7 @@
         gaps,
         regAvail,
         bestShareAlt,
+        mostCountAlt,
         cheapestMedAlt,
         bestListing,
         bestReg,

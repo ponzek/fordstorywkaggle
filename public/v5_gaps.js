@@ -22,6 +22,9 @@
   });
 
   function render() {
+    document.querySelectorAll('.v5-cut').forEach((b) => {
+      b.setAttribute('aria-pressed', Number(b.dataset.n) === State.s.gapMinN ? 'true' : 'false');
+    });
     if (!width) return;
     const T = tokens();
     const sState = State.s;

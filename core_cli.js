@@ -7,8 +7,8 @@ const fs = require('fs');
 const path = require('path');
 
 global.window = global;
-require(path.join(__dirname, 'data.js'));
-const Core = require(path.join(__dirname, 'core.js'));
+require(path.join(__dirname, 'public', 'data.js'));
+const Core = require(path.join(__dirname, 'public', 'core.js'));
 const core = Core.create(global.BEYOND_FORD);
 
 const req = JSON.parse(fs.readFileSync(0, 'utf8'));

@@ -162,21 +162,28 @@ input {
 .masthead {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 40px 24px 16px;
+  padding: 16px 24px 10px;
   position: relative;
 }
 
 .masthead h1 {
-  font-size: clamp(28px, 4.6vw, 48px);
+  font-size: clamp(26px, 3vw, 36px);
   font-weight: 750;
-  max-width: 20ch;
+  max-width: none;
+}
+
+.masthead .subtitle {
+  margin: 3px 0 0;
+  color: var(--ink-2);
+  font-size: 15.5px;
+  font-weight: 500;
 }
 
 .masthead .lede {
-  max-width: 72ch;
-  margin-top: 14px;
+  max-width: 92ch;
+  margin: 5px 0 0;
   color: var(--ink-2);
-  font-size: 17.5px;
+  font-size: 14px;
 }
 
 .masthead .lede strong {
@@ -187,16 +194,40 @@ input {
 .theme-btn {
   position: absolute;
   right: 24px;
-  top: 18px;
+  top: 14px;
 }
 
 .trust-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 16px;
-  margin-top: 12px;
-  font-size: 13px;
+  gap: 6px 10px;
+  margin-top: 8px;
+  font-size: 12.5px;
   color: var(--ink-2);
+}
+
+.act-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 8px;
+}
+
+.act-nav a {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--s1);
+  background: var(--surface);
+  border: 1px solid var(--ring);
+}
+
+.act-nav a:hover {
+  background: var(--wash);
 }
 
 .trust-bar span {
@@ -238,10 +269,10 @@ input {
 .filterbar-inner {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 10px 24px;
+  padding: 7px 24px;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 14px;
+  gap: 6px 12px;
   align-items: center;
 }
 
@@ -304,7 +335,7 @@ select,
 }
 
 .num {
-  width: 72px;
+  width: 82px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -372,23 +403,30 @@ main {
 }
 
 .act {
-  margin: 48px 0 10px;
-  max-width: 74ch;
+  margin: 28px 0 8px;
+  max-width: 82ch;
+  scroll-margin-top: 115px;
+}
+
+.act:first-of-type {
+  margin-top: 12px;
 }
 
 .act h2 {
-  font-size: 25px;
+  font-size: 20.5px;
   font-weight: 700;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .act p {
   color: var(--ink-2);
+  font-size: 14px;
+  margin-bottom: 0;
 }
 
 .view {
-  margin: 24px 0 38px;
-  scroll-margin-top: 120px;
+  margin: 12px 0 30px;
+  scroll-margin-top: 115px;
 }
 
 .view-head {

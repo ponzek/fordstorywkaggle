@@ -5,7 +5,7 @@
  */
 (function () {
   'use strict';
-  const { core, tokens, modelColor, shapePath, shapeIconSvg, shortModel, fmt, tip, watch, svg, clamp } = UI;
+  const { D, core, tokens, modelColor, shapePath, shapeIconSvg, shortModel, fmt, tip, watch, svg, clamp } = UI;
   const $ = (id) => document.getElementById(id);
   const host = $('v3-chart');
   let width = 0;
@@ -50,7 +50,7 @@
       .call((g) => g.select('.domain').remove());
 
     s.append('text').attr('class', 'axis-title').attr('x', m.l + (width - m.l - m.r) / 2).attr('y', H - 6)
-      .attr('text-anchor', 'middle').text('Model year (separate cars per year in April–May 2021 snapshot)');
+      .attr('text-anchor', 'middle').text(`Model year (separate cars per year in ${D.meta.dateRange} snapshot)`);
     s.append('text').attr('class', 'axis-title').attr('transform', `translate(14,${(m.t + H - m.b) / 2}) rotate(-90)`)
       .attr('text-anchor', 'middle').text('Median asking price (USD)');
 

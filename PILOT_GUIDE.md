@@ -4,7 +4,7 @@
 > **Proposal Reference:** `CPS_5745_Final_Project_Proposal.pdf` (Sections II, IV, Table II)  
 > **Literature Basis:** Wang et al., *"Do You 'Trust' This Visualization? An Inventory to Measure Trust in Visualizations"*, IEEE TVCG / VIS 2026
 
-This guide runs the **5-person audience pilot** required before final release and presentation. It directly tests whether first-time, budget-conscious U.S. shoppers can use the app unaided, trust where the numbers come from, and compare the verified local caption against the Gemini AI explanation.
+This guide runs the **5-person audience pilot** required before final release and presentation. It directly tests whether first-time, budget-conscious U.S. shoppers can use the app unaided, trust where the numbers come from, and compare the deterministic calculated summary against the AI-drafted explanation. **Human pilot sessions (`P1–P5`) must be completed and logged in Section 5 before reporting human pilot results.**
 
 ---
 
@@ -37,7 +37,7 @@ Ask each participant (5 classmates or target first-time buyers) to complete thes
 |---|---|---|
 | **Task 1: Find a non-Ford alternative** | *"At the starting `$15,000` budget, find a compact SUV other than a Ford Escape and pick a specific listing."* | Participant identifies a non-Ford SUV (e.g., Chevrolet Equinox, Nissan Rogue, Honda CR-V, Toyota RAV4) and opens/selects an exact record in View 4 or View 9. |
 | **Task 2: Explain a trade-off** | *"Compare that alternative to a Ford Escape and name one trade-off."* | Participant cites a real data trade-off (e.g., lower asking price at higher odometer miles, older model year, `Unknown` condition, or regional availability). |
-| **Task 3: Identify source, date & trust** | *"Where do these numbers come from, and what date range do they cover?"* | Participant locates the masthead trust strip / View 1 comparison (`Austin Reese Kaggle v10 Craigslist, April 4–May 4, 2021`, plus `CarGurus Sep 2020`). |
+| **Task 3: Identify source, date & trust** | *"Where do these numbers come from, and what date range do they cover?"* | Participant locates the masthead trust strip / View 1 comparison (`Austin Reese Kaggle (Fall 2026 Craigslist extract)`, `2026-09-30 to 2026-11-03`, plus `CarGurus (Mital)`, `2017-03-31 to 2020-09-13`). |
 
 **Bonus Explainer Check (Standard Caption vs. Gemini AI):**  
 Step the budget from `$12,500` to `$15,000`, then show the participant both:
@@ -73,13 +73,13 @@ Finally, collect **one anonymous comment**: *"What was clearest, and what was mo
 
 > **Transparency Note:** The walkthrough below is an automated pre-pilot verification against the live data and UI before running the 5 human participants (`P1–P5`). Human pilot rows in Section 5 remain blank until your team tests 5 real classmates or target shoppers.
 
-### Verified Walkthrough Results for the 3 Shopper Tasks (`$15,000` Reset State)
+### Verified Walkthrough Results for the 3 Shopper Tasks (`$15,000` Reset State, Fall 2026 Extract)
 | Check | Verified Result Observed in App & Dataset | Status |
 |---|---|---|
-| **Task 1 (Find non-Ford option)** | At `$15,000`, `148` non-Ford listings qualify out of `277` total (`Chevrolet Equinox`: `81/345` = `23.5%`; `Nissan Rogue`: `41/312` = `13.1%`; `Honda CR-V`: `15/260` = `5.8%`; `Toyota RAV4`: `11/240` = `4.6%`). Selecting `CL-0033` (`2016 Chevrolet Equinox`, `59,352 mi`, `$14,900`, `AZ`, `Excellent`) or `CL-0202` (`2018 Chevrolet Equinox`, `36,531 mi`, `$7,435`, `MI`, `Excellent`) in View 4 highlights the exact row in View 9 and loads its MPG in View 8. | **Verified** |
-| **Task 2 (Explain a trade-off)** | Two clear trade-offs appear directly from the charts: **(1) Price vs. mileage:** `CL-0033` (`2016 Equinox`, `$14,900`, `59,352 mi`) costs `$1,905` more than `CL-0364` (`2016 Escape` in `NJ`, `$12,995`, `118,854 mi`), trading lower price for `59,502` fewer miles on the Equinox. **(2) Brand premium in View 5:** Controlling for identical model years and 25k-mile bands (`≥15/side`), Equinox runs `-$333` cheaper vs. Escape (`11` matching groups), whereas CR-V (`+$4,643`, `8` groups) and RAV4 (`+$6,116`, `8` groups) cost more. | **Verified** |
-| **Task 3 (Identify source & date)** | Top masthead pills explicitly show **`Data source: Austin Reese Kaggle v10 (U.S. Craigslist)`** and **`Listing dates: 2021-04-04 to 2021-05-04`** (`1,633` rows across `48` states/D.C.); View 1 shows **`CarGurus (Mital Sep 2020)`** alongside Craigslist. | **Verified** |
-| **Caption vs. AI Explainer Check** | Stepping `$12,500 → $15,000` updates qualifying count from `73` to `277` (`+204`). Both the local verified summary and live Gemini (`gemini-3.5-flash-lite`) / OpenAI (`gpt-4o-mini`) responses cite verified fact IDs, state the exact `+204` gain, and identify `Chevrolet Equinox` (`81/345`, `23.5%`) as the leading non-Ford fit without hallucinating prices. | **Verified** |
+| **Task 1 (Find non-Ford option)** | At `$15,000`, `623` non-Ford listings qualify out of `1,095` total. **`Nissan Rogue` leads non-Ford budget share (`272/303` = `89.8%`, median `$10,800`), while `Chevrolet Equinox` offers more qualifying listings and a lower median (`290/335` = `86.6%`, median `$10,000`)**; `Toyota RAV4` (`29/161` = `18.0%`) and `Honda CR-V` (`32/194` = `16.5%`) sit higher. Selecting a point in View 4 (e.g., `CL-1023`, `2016 Nissan Rogue`, `118,000 mi`, `$2,000`, `ID`, `Good`) highlights the row in View 9 and loads its model-level EPA assumed MPG in View 8. | **Verified** |
+| **Task 2 (Explain a trade-off)** | Two clear trade-offs appear directly from the charts: **(1) Price vs. condition/mileage:** e.g., `CL-1280` (`2019 Nissan Rogue`, `TX`, `$2,000`, `75,000 mi`) lists condition as `Unknown`, requiring inspection. **(2) Brand premium in View 5:** Controlling for identical model years and 25k-mile bands (`≥15/side`), Rogue runs `+$1,342` (`7` strata) and Equinox runs **`+$1,747` more expensive** than Escape (`10` strata), whereas CR-V (`+$8,677`, `7` strata) and RAV4 (`+$8,930`, `4` strata) carry steeper premiums. Matching controls for age and mileage only, not reliability. | **Verified** |
+| **Task 3 (Identify source & date)** | Top masthead pills show **`Data source: Austin Reese Kaggle (Fall 2026 Craigslist extract)`** and **`Listing dates: 2026-09-30 to 2026-11-03`** (`1,486` rows across `47` states/DC); View 1 shows **`CarGurus (Mital)`** (`2017-03-31 to 2020-09-13`, `79,483` rows) explicitly as historical context from an earlier period alongside Craigslist, and Method Section 1 explains the update from the proposal's May 2021 `v10` extract (`1,633` rows). | **Verified** |
+| **Caption vs. AI Explainer Check** | Stepping `$12,500 → $15,000` updates qualifying count from `881` to `1,095` (`+214`). Numeric facts are computed directly by `core.js` without `undefined`, separating Rogue's `89.8%` budget share (`272/303`, median `$10,800`) from Equinox's `290/335` volume (`median $10,000`); when live AI runs via local `server.py`, AI prose is screened for matching fact IDs and dollars. | **Verified** |
 
 ### Confusing Labels Caught & Revised During Dry Run
 1. **View 2 (`index.html`, `v2_spread.js`):** Replaced `"interquartile range"` / `"Pool n"` / `"Q25–Q75"` with plain-English **`"middle 50% of prices"`**, **`"Listings"`**, and **`"25th pct"` / `"75th pct"`** for shoppers unfamiliar with statistics terms.

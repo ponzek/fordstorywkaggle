@@ -69,8 +69,15 @@
   const mMaxIn = $('f-mile-max');
   const regSel = $('f-region');
 
-  budgetSlider.oninput = () => State.set({ budget: clamp(Number(budgetSlider.value), 0, 60000), animPlaying: false });
-  budgetNum.onchange = () => State.set({ budget: clamp(Number(budgetNum.value) || 0, 0, 60000), animPlaying: false });
+  budgetSlider.oninput = () => {
+    stopAnim();
+    State.set({ budget: clamp(Number(budgetSlider.value), 0, 60000), animPlaying: false });
+  };
+  budgetNum.oninput = () => { stopAnim(); };
+  budgetNum.onchange = () => {
+    stopAnim();
+    State.set({ budget: clamp(Number(budgetNum.value) || 0, 0, 60000), animPlaying: false });
+  };
 
   function updateYear() {
     State.set({
@@ -174,7 +181,8 @@
     State.resetAll();
   };
 
-  State.on(['models', 'focusModel', 'year', 'mile', 'region', 'budget', 'anim'], () => {
+  State.on(['models', 'focusModel', 'year', 'mile', 'region', 'budget', 'gapMinN', 'animPlaying', 'anim'], () => {
+    if (!State.s.animPlaying && animTimer) stopAnim();
     renderModelControls();
     syncFilterBar();
     renderInsights();
@@ -218,6 +226,20 @@
     const crv = sum.spreads.find((r) => r.model === 'Honda CR-V');
     const rav = sum.spreads.find((r) => r.model === 'Toyota RAV4');
     const bestAlt = sum.bestShareAlt;
+    const mostAlt = sum.mostCountAlt;
+    const medAlt = sum.cheapestMedAlt;
+
+    const shareVsCountText = (esc && eqx)
+      ? (() => {
+          const shareLine = bestAlt ? `${bestAlt.model} holds the highest non-Ford budget share (${bestAlt.qualify}/${bestAlt.n}, ${bestAlt.shareLabel}). ` : '';
+          const volLine = (mostAlt && medAlt)
+            ? (mostAlt.model === medAlt.model
+              ? `${mostAlt.model} provides the most in-budget non-Ford listings and lowest non-Ford median (${mostAlt.qualify}/${mostAlt.n}, median ${fmt.usd(mostAlt.median)}).`
+              : `${mostAlt.model} has the most qualifying non-Ford listings (${mostAlt.qualify}/${mostAlt.n}), while ${medAlt.model} has the lowest non-Ford median (${fmt.usd(medAlt.median)}).`)
+            : '';
+          return `Ford Escape fits ${esc.qualify}/${esc.n} (${esc.shareLabel}) vs. Equinox (${eqx.qualify}/${eqx.n}, ${eqx.shareLabel}). ${shareLine}${volLine}`;
+        })()
+      : sum.localCaption;
 
     const cards = [
       [
@@ -226,21 +248,18 @@
         `including ${fmt.n(sum.nonFordCount)} non-Ford alternatives (${fmt.n(sum.atCapCount)} priced exactly at the cap).`,
       ],
       [
-        'Escape vs. Equinox availability',
-        esc && eqx
-          ? `Ford Escape fits ${esc.qualify}/${esc.n} (${esc.shareLabel}) vs. Chevrolet Equinox at ${eqx.qualify}/${eqx.n} (${eqx.shareLabel}). ` +
-            (bestAlt ? `${bestAlt.model} leads non-Ford share under these filters.` : '')
-          : sum.localCaption,
+        'Share vs. volume & median across alternatives',
+        shareVsCountText,
       ],
       [
-        'Matched year & mileage price gaps',
+        'Matched year & mileage price gaps (age/miles only)',
         sum.bestGap
-          ? `Comparing identical model years and 25,000-mile bands (≥${State.s.gapMinN}/side), ${sum.bestGap.model} is ${fmt.usdSigned(Math.round(sum.bestGap.gap))} vs. Escape across ${sum.bestGap.strataCount} strata` +
-            (crv && rav ? `, while CR-V (median ${fmt.usd(crv.median)}) and RAV4 (median ${fmt.usd(rav.median)}) carry higher asking-price premiums.` : '.')
+          ? `Within identical model years and 25,000-mile bands (≥${State.s.gapMinN}/side), ${sum.bestGap.model} tracks ${fmt.usdSigned(Math.round(sum.bestGap.gap))} vs. Escape across ${sum.bestGap.strataCount} strata` +
+            (crv && rav ? `, while CR-V (median ${fmt.usd(crv.median)}) and RAV4 (median ${fmt.usd(rav.median)}) carry higher asking-price premiums. Matching controls for year and mileage only, not reliability or best buy.` : '. Matching controls for year and mileage only.')
           : 'No non-Escape model meets the matched sample threshold under the current filters.',
       ],
       [
-        'Best-case trade-off for shoppers',
+        'Best-case availability & trade-off',
         sum.bestCase,
       ],
     ];
@@ -250,12 +269,13 @@
   // ---------- Limitations ----------
   const cgDateDesc = D.secondSource && D.secondSource.dateLabel ? D.secondSource.dateLabel : 'Sep 2020';
   const limits = [
-    `All figures reflect historical asking prices from online classifieds (${D.meta.dateRange} Craigslist and ${cgDateDesc} CarGurus), not negotiated final sale prices or current dealership stock.`,
+    `All figures reflect asking prices from online classifieds (${D.meta.dateRange} Fall 2026 Craigslist), not negotiated final sale prices. CarGurus (${cgDateDesc}) comes from a different, earlier market period and is shown only as historical context.`,
     `${fmt.n(D.meta.missingConditionCount)} of ${fmt.n(D.meta.rows)} listings omit seller-reported condition and are explicitly retained as "Unknown" rather than imputed.`,
     `${fmt.n(D.meta.missingVinCount)} listings lack a valid 17-character VIN; repeat listing IDs and duplicate VINs were removed, but a VIN-less vehicle could still appear more than once.`,
     'Model-year profiles (2016–2019) compare different vehicles in one cross-sectional snapshot, not the same vehicle tracked across years.',
-    'Trim level, AWD vs. FWD drivetrain, accident history, and repair needs are unmeasured and explain part of any remaining price gap.',
-    'CarGurus (Mital) lacks a comparable title_status column, so the second-source table also reports Craigslist without the clean-title filter.',
+    'Matching model year and 25,000-mile bands removes coarse age/odometer confounding only — it does not measure mechanical reliability, accident history, or which car is best to buy.',
+    'View 8 fuel estimates rely on model-level EPA MPG assumptions (plus 20/25/30 MPG benchmarks), not measurements from individual listed vehicles, and exclude repairs, insurance, and financing.',
+    'CarGurus (Mital) lacks a comparable title_status column, so the View 1 comparison also reports Craigslist without the clean-title filter after identical ID/VIN deduplication.',
   ];
   limits.forEach((t) => $('limits').appendChild(h('li', {}, t)));
 
@@ -272,6 +292,9 @@
       h('a', { href: D.meta.secondSourceUrl, target: '_blank', rel: 'noopener' }, `Ananay Mital Kaggle (CarGurus ${cgDateDesc})`),
       '.',
     ]),
+    h('p', {},
+      'Proposal reconciliation: The earlier Project 2 proposal cited Austin Reese\'s May 2021 v10 extract (April 4–May 4, 2021; 1,633 cleaned rows, 277 at $15,000). When downloading from the same Kaggle URL, Reese\'s updated Fall 2026 extract (2026-09-30 to 2026-11-03; 295,451 raw rows) replaced v10, yielding 1,486 listings under identical 2016–2019, ≤125,000 mi, clean-title filters. Because 2016–2019 SUVs are older in Fall 2026, $15,000 budget availability increases to 1,095/1,486 (73.7%), while CR-V and RAV4 still carry ~$8.7k–$8.9k matched premiums over Ford Escape.'
+    ),
     table(['Field', 'Unit / values', 'Views used'], [
       ['model', '5 standardized compact SUVs (no Rogue Sport / Hybrid / EV)', 'Views 1–5, 9'],
       ['price', 'Asking price in USD ($2,000–$60,000)', 'Views 1–7, 9'],
@@ -284,7 +307,14 @@
 
   sec('2. Cleaning funnel and sensitivity checks', [
     table(['Step', 'Rows remaining', 'Removed', 'Rule'], D.meta.cleaning.map((c) => [c.step, fmt.n(c.rows_after), fmt.n(c.rows_removed), c.why])),
-    h('p', {}, `Minimum price sensitivity check: relaxing the $2,000 floor down to $500 yields ${fmt.n(D.meta.minPriceSensitivity.min500Count)} rows vs ${fmt.n(D.meta.minPriceSensitivity.min2000Count)} rows (+${fmt.n(D.meta.minPriceSensitivity.min500Count - D.meta.minPriceSensitivity.min2000Count)} likely placeholder/parts ads).`),
+    h('p', {}, (() => {
+      const mp = D.meta.minPriceSensitivity || {};
+      const preDiff = (mp.min500BeforeDedup != null && mp.min2000BeforeDedup != null)
+        ? `Before deduplication: ${fmt.n(mp.min500BeforeDedup)} ($500 floor) vs. ${fmt.n(mp.min2000BeforeDedup)} ($2,000 floor, +${fmt.n(mp.min500BeforeDedup - mp.min2000BeforeDedup)} rows). `
+        : '';
+      const postDiff = mp.min500Count - mp.min2000Count;
+      return `Minimum price sensitivity check (same cleaning & ID/VIN deduplication pipeline applied to both floors): ${preDiff}After full deduplication: ${fmt.n(mp.min500Count)} ($500 floor) vs. ${fmt.n(mp.min2000Count)} ($2,000 floor, +${fmt.n(postDiff)} low-price/placeholder ads).`;
+    })()),
   ]);
 
   sec('3. Sample cleaned records (public row keys)', [
@@ -318,7 +348,7 @@
   const refItems = [
     ['[1] D. Munoz, "How fast does a used Ford lose its value?" Project 1 baseline & aesthetic reference.', 'https://ildannyli.github.io/fordstorywkaggle/'],
     ['[2] A. Quku, "Ford Car Price Prediction," Kaggle dataset (Project 1 source).', 'https://www.kaggle.com/datasets/adhurimquku/ford-car-price-prediction'],
-    ['[3] A. Reese, "Used Cars Dataset," Kaggle v10 (Craigslist primary source).', 'https://www.kaggle.com/datasets/austinreese/craigslist-carstrucks-data'],
+    ['[3] A. Reese, "Used Cars Dataset," Kaggle (Fall 2026 Craigslist extract, 2026-09-30 to 2026-11-03; supersedes the May 2021 v10 extract cited in the proposal).', 'https://www.kaggle.com/datasets/austinreese/craigslist-carstrucks-data'],
     ['[4] A. Mital, "US Used cars dataset," Kaggle v1 (CarGurus Sep 2020 second source).', 'https://www.kaggle.com/datasets/ananaymital/us-used-cars-dataset'],
     ['[5] A. Desai, "100,000 UK Used Car Data Set," Kaggle (comparative multi-make reference).', 'https://www.kaggle.com/datasets/adityadesai13/used-car-dataset-ford-and-mercedes'],
     ['[6] A. Muthukumar, "Cars Dataset (Audi, BMW, Ford, Hyundai, Skoda, VW)," Kaggle.', 'https://www.kaggle.com/datasets/aishwaryamuthukumar/cars-dataset-audi-bmw-ford-hyundai-skoda-vw'],

@@ -208,10 +208,10 @@
     const cgStep = clamp(Math.round(b / 2500) * 2500, 5000, 35000);
     const head = document.createElement('p');
     head.className = 'panel-title';
-    head.textContent = `Second-source comparison: ${D.meta.source} vs. ${ss.name} (active cap ${fmt.usd(b)})`;
+    head.textContent = `Historical period comparison: ${D.meta.source} vs. ${ss.name} (active cap ${fmt.usd(b)})`;
     const sub = document.createElement('p');
     sub.className = 'panel-sub';
-    sub.textContent = `${ss.dateLabel}. ${ss.note}`;
+    sub.textContent = `Historical CarGurus context (${ss.dateLabel}, earlier market period than Fall 2026 Craigslist). ${ss.note}`;
     box.append(head, sub);
 
     const tbl = document.createElement('table');

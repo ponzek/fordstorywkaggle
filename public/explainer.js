@@ -13,7 +13,7 @@
   let geminiConfigured = false;
   let openaiConfigured = false;
   let activeModelLabel = '';
-  let lastRequestToken = null;
+  let requestSeq = 0;
 
   const VIEW_TITLES = {
     v1: 'View 1: Budget coverage',
@@ -46,13 +46,13 @@
         activeModelLabel = data.openaiModel || 'gpt-4o-mini';
         badge.textContent = `OpenAI API ready (${activeModelLabel})`;
       } else {
-        badge.textContent = 'Server online · Local verified mode (no API key in .env)';
+        badge.textContent = 'Server online · Local calculated mode (no API key in .env)';
       }
     } catch (_) {
       serverOnline = false;
       geminiConfigured = false;
       openaiConfigured = false;
-      badge.textContent = 'Static offline mode · Local verified captions';
+      badge.textContent = 'Static mode · Calculated chart summary';
     }
   }
 
@@ -73,7 +73,7 @@
   function renderLocal(summary, statusMsg) {
     const viewName = VIEW_TITLES[State.s.activeView] || 'Current view';
     $('ai-context-label').textContent = `Current context: ${viewName} · ${fmt.usd(State.s.budget)} cap · ${State.s.focusModel}`;
-    $('ai-out-headline').textContent = 'Verified chart summary';
+    $('ai-out-headline').textContent = 'Calculated chart summary';
     $('ai-out-what').textContent = summary.localCaption;
     $('ai-out-tradeoff').textContent = summary.valid && summary.eligibleCount
       ? `Showing ${fmt.n(summary.eligibleCount)} qualifying listings out of ${fmt.n(summary.poolCount)} filtered compact SUVs (${fmt.n(summary.nonFordCount)} non-Ford).`
@@ -90,8 +90,8 @@
     });
 
     $('ai-meta').textContent = statusMsg || ((geminiConfigured || openaiConfigured)
-      ? `Click "Ask Explainer" or any prompt button above to generate a live AI explanation (${activeModelLabel}) verified against these exact numbers.`
-      : 'Running deterministic verified summary built directly from current chart values.');
+      ? `Click "Ask Explainer" or any prompt button above to draft an AI explanation (${activeModelLabel}) from these calculated chart facts.`
+      : 'Showing deterministic summary computed directly from current chart calculations.');
   }
 
   /**
@@ -155,17 +155,17 @@
       return;
     }
 
-    const token = State.tokenNow();
-    lastRequestToken = token;
+    const filterSnap = State.filterKey();
+    const reqId = ++requestSeq;
 
     if (!serverOnline || (!geminiConfigured && !openaiConfigured)) {
       renderLocal(summary, serverOnline
-        ? 'No GEMINI_API_KEY or OPENAI_API_KEY is set in .env — showing verified local explanation and best-case scenario.'
-        : 'Run `python server.py` with GEMINI_API_KEY (or OPENAI_API_KEY) in .env to enable live AI explanations (showing verified local fallback).');
+        ? 'No GEMINI_API_KEY or OPENAI_API_KEY is set in .env — showing calculated chart summary and best-case scenario.'
+        : 'Showing deterministic calculated summary. Run `python server.py` locally with an API key in .env to enable AI narrative drafts.');
       return;
     }
 
-    $('ai-meta').textContent = 'Asking AI explainer and verifying against current chart numbers…';
+    $('ai-meta').textContent = 'Requesting AI explanation drafted from calculated chart facts…';
     try {
       const res = await fetch('/api/explain', {
         method: 'POST',
@@ -207,15 +207,15 @@
         }),
       });
 
-      // Drop stale response if user changed filters while request was in flight
-      if (token !== State.tokenNow() || token !== lastRequestToken) {
+      // Drop stale response only if a newer request started or relevant filters changed
+      if (reqId !== requestSeq || filterSnap !== State.filterKey()) {
         return;
       }
 
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       if (!data.ok || !verifyGeminiPayload(data.explanation, summary)) {
-        renderLocal(summary, 'Gemini reply could not be verified against the current chart — showing verified local fallback.');
+        renderLocal(summary, 'AI reply failed basic fact-ID or dollar screening — showing calculated chart summary instead.');
         return;
       }
 
@@ -226,10 +226,13 @@
       $('ai-out-best').textContent = ex.best_case_scenario;
       $('ai-out-caveat').textContent = ex.caveat || 'Historical asking prices only.';
 
+      // Keep the displayed numeric facts list sourced directly from our calculations (core.js)
       const factMap = new Map(summary.verifiedFacts.map((f) => [f.id, f]));
       const factsUl = $('ai-out-facts');
       factsUl.textContent = '';
-      (ex.cited_facts || []).forEach((fid) => {
+      const citedIds = (ex.cited_facts || []).filter((fid) => factMap.has(fid));
+      const factIdsToShow = citedIds.length ? citedIds : (summary.verifiedFacts || []).slice(0, 5).map((f) => f.id);
+      factIdsToShow.forEach((fid) => {
         const f = factMap.get(fid);
         if (!f) return;
         const li = document.createElement('li');
@@ -238,10 +241,10 @@
       });
 
       const provLabel = data.provider === 'openai' ? 'OpenAI' : 'Gemini';
-      $('ai-meta').textContent = `Verified ${provLabel} explanation (${data.model || 'AI'}) · grounded in ${summary.verifiedFacts.length} live chart facts.`;
+      $('ai-meta').textContent = `${provLabel} explanation (${data.model || 'AI'}) drafted from ${summary.verifiedFacts.length} calculated chart facts (facts above come directly from chart calculations; AI prose is screened for matching IDs/dollars only).`;
     } catch (err) {
-      if (token === State.tokenNow()) {
-        renderLocal(summary, `Gemini request unavailable (${err.message}) — showing verified local fallback.`);
+      if (reqId === requestSeq && filterSnap === State.filterKey()) {
+        renderLocal(summary, `AI request unavailable (${err.message}) — showing calculated chart summary.`);
       }
     }
   }
@@ -280,9 +283,9 @@
     askGemini('Explain what the charts are saying right now and recommend the best-case non-Ford option.');
   };
 
-  // Drop stale AI text immediately whenever filters change
+  // Drop stale AI text immediately whenever relevant filters change
   State.on(['models', 'focusModel', 'year', 'mile', 'region', 'budget', 'gapMinN', 'activeView'], () => {
-    lastRequestToken = null;
+    requestSeq++;
     renderLocal(currentSummary());
   });
 

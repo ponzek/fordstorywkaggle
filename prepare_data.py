@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
 """
-prepare_data.py -- Prepare U.S. Craigslist (Reese v10) and optional CarGurus (Mital Sep 2020)
+prepare_data.py -- Prepare U.S. Craigslist (Reese) and optional CarGurus (Mital)
 listings for "Beyond Ford: Exploring Affordable Used-Car Alternatives in the United States".
 
 Run from the project folder:
-    python prepare_data.py
+    python prepare_data.py            # requires raw vehicles.csv -> writes data/processed/* & public/data.js
+    python prepare_data.py --preview  # explicit synthetic preview -> writes ONLY to data/preview/
 
 Real data mode:
-    Place Austin Reese's Kaggle v10 CSV at: data/raw/vehicles.csv
-    Optionally place Ananay Mital's CarGurus CSV at: data/raw/used_cars_data.csv
-
-Calibrated preview mode (when data/raw/vehicles.csv is absent):
-    Deterministically builds a calibrated 1,633-row preview snapshot matching every
-    benchmark count and rule verified in CPS_5745_Final_Project_Proposal.pdf, and marks
-    meta.isPreview = True so the UI clearly discloses preview mode.
+    Place Austin Reese's Kaggle CSV at data/vehicles.csv (or data/raw/vehicles.csv).
+    Optionally place Ananay Mital's CarGurus CSV at data/used_cars_data.csv (or data/raw/used_cars_data.csv).
+    If vehicles.csv is absent in default mode, this script exits without overwriting existing prepared data.
 """
+import argparse
 import json
 import pathlib
 import re
@@ -37,6 +35,8 @@ def resolve_raw(filename: str) -> pathlib.Path:
 RAW_REESE = resolve_raw("vehicles.csv")
 RAW_MITAL = resolve_raw("used_cars_data.csv")
 OUT = ROOT / "data" / "processed"
+PUBLIC_DIR = ROOT / "public"
+PREVIEW_OUT = ROOT / "data" / "preview"
 
 SEED = 42
 MODELS = ["Ford Escape", "Chevrolet Equinox", "Honda CR-V", "Toyota RAV4", "Nissan Rogue"]
@@ -120,6 +120,24 @@ def is_valid_vin(val) -> bool:
     return bool(VIN_RE.match(str(val).strip().upper()))
 
 
+def deduplicate_reese(df_in: pd.DataFrame) -> pd.DataFrame:
+    """Deduplicate Reese rows by listing id (keep latest) and valid 17-char VIN (keep latest)."""
+    if not len(df_in):
+        work = df_in.copy()
+        work["has_vin"] = pd.Series(dtype=bool)
+        return work
+    work = df_in.copy()
+    work["id_num"] = pd.to_numeric(work["id"], errors="coerce").fillna(0).astype(np.int64)
+    work = work.sort_values(["post_dt", "id_num"], ascending=[True, True])
+    work = work.drop_duplicates(subset=["id_num"], keep="last").copy()
+
+    work["has_vin"] = [is_valid_vin(v) for v in work["VIN"]]
+    work["vin_clean"] = np.where(work["has_vin"], work["VIN"].astype(str).str.strip().str.upper(), "")
+    with_vin = work[work["has_vin"]].drop_duplicates(subset=["vin_clean"], keep="last")
+    no_vin = work[~work["has_vin"]]
+    return pd.concat([with_vin, no_vin], ignore_index=True)
+
+
 def process_real_reese(path: pathlib.Path):
     """Stream and clean Austin Reese Kaggle vehicles.csv."""
     usecols = {
@@ -169,11 +187,14 @@ def process_real_reese(path: pathlib.Path):
     log.append({"step": "Known U.S. state & valid posting date", "rows_after": int(len(df)),
                 "why": "Required for Census region grouping and timeline"})
 
-    # Keep copy before title filter and min-$2000 sensitivity check
-    df_p500 = df[df["price"].between(500, PRICE_MAX) & (df["title_status"].astype(str).str.strip().str.lower() == "clean")].copy()
-    min500_count = int(len(df_p500))
+    # Keep copies at identical stage for min-$500 sensitivity & no-title baseline,
+    # and run BOTH through the exact same full deduplicate_reese() pipeline.
+    df_p500_raw = df[df["price"].between(500, PRICE_MAX) & (df["title_status"].astype(str).str.strip().str.lower() == "clean")].copy()
+    min500_before_dedup = int(len(df_p500_raw))
+    min500_count = int(len(deduplicate_reese(df_p500_raw)))
 
-    df_no_title = df[df["price"].between(PRICE_MIN, PRICE_MAX)].copy()
+    df_no_title_raw = df[df["price"].between(PRICE_MIN, PRICE_MAX)].copy()
+    df_nt = deduplicate_reese(df_no_title_raw)
 
     df = df[df["price"].between(PRICE_MIN, PRICE_MAX)].copy()
     log.append({"step": f"Price ${PRICE_MIN:,}–${PRICE_MAX:,}", "rows_after": int(len(df)),
@@ -184,15 +205,7 @@ def process_real_reese(path: pathlib.Path):
                 "why": "Exclude salvage/rebuilt/lien titles from main comparison"})
 
     before_dedup = int(len(df))
-    df["id_num"] = pd.to_numeric(df["id"], errors="coerce").fillna(0).astype(np.int64)
-    df = df.sort_values(["post_dt", "id_num"], ascending=[True, True])
-    df = df.drop_duplicates(subset=["id_num"], keep="last").copy()
-
-    df["has_vin"] = [is_valid_vin(v) for v in df["VIN"]]
-    df["vin_clean"] = np.where(df["has_vin"], df["VIN"].astype(str).str.strip().str.upper(), "")
-    with_vin = df[df["has_vin"]].drop_duplicates(subset=["vin_clean"], keep="last")
-    no_vin = df[~df["has_vin"]]
-    df = pd.concat([with_vin, no_vin], ignore_index=True)
+    df = deduplicate_reese(df)
     log.append({"step": "Deduplicate repeat listing IDs & valid VINs", "rows_after": int(len(df)),
                 "why": "Keep latest posting and highest listing ID; keep missing-VIN rows flagged"})
 
@@ -210,8 +223,7 @@ def process_real_reese(path: pathlib.Path):
         columns={"std_model": "model", "state_up": "state", "condition_clean": "condition"}
     )
 
-    # Also compute no-clean-title Craigslist summary at $15k for fair comparison if CarGurus lacks title field
-    df_nt = df_no_title.sort_values(["post_dt"]).copy()
+    # Deduplicated no-clean-title Craigslist summary at $15k for CarGurus comparison
     nt_by_model = []
     for m in MODELS:
         sub = df_nt[df_nt["std_model"] == m]
@@ -223,6 +235,8 @@ def process_real_reese(path: pathlib.Path):
         "isPreview": False,
         "totalRawReese": total_raw,
         "beforeDedupCount": before_dedup,
+        "min500BeforeDedup": min500_before_dedup,
+        "min2000BeforeDedup": before_dedup,
         "min500Count": min500_count,
         "noCleanTitleByModel": nt_by_model,
     }
@@ -427,6 +441,8 @@ def build_calibrated_preview():
         "isPreview": True,
         "totalRawReese": 426880,
         "beforeDedupCount": 2283,
+        "min500BeforeDedup": 2309,
+        "min2000BeforeDedup": 2283,
         "min500Count": 1649,
         "noCleanTitleByModel": [
             {"model": "Ford Escape", "total": 502, "qualify15k": 141, "share15k": 28.1},
@@ -555,14 +571,44 @@ def build_second_source(raw_mital_path: pathlib.Path, is_reese_preview: bool):
     }
 
 
-def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    if RAW_REESE.exists():
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Prepare Beyond Ford datasets from raw Kaggle CSVs.")
+    parser.add_argument(
+        "--preview",
+        action="store_true",
+        help="Generate synthetic preview files inside data/preview/ without overwriting data/processed/ or public/data.js.",
+    )
+    args = parser.parse_args()
+
+    if args.preview:
+        print(f"Generating synthetic preview dataset (1,633 rows) inside {PREVIEW_OUT}...")
+        df, log, meta_extra = build_calibrated_preview()
+        out_dir = PREVIEW_OUT
+        csv_name = "reese_clean_preview.csv"
+        rep_name = "cleaning_report_preview.json"
+        cg_name = "cargurus_summary_preview.json"
+        js_path = PREVIEW_OUT / "data_preview.js"
+        second_src = build_second_source(ROOT / "data" / "__preview_skip__", True)
+    else:
+        if not RAW_REESE.exists():
+            print(
+                f"ERROR: Raw vehicles.csv not found in {ROOT / 'data' / 'vehicles.csv'} or {ROOT / 'data' / 'raw' / 'vehicles.csv'}.\n"
+                "Existing prepared outputs (data/processed/* and public/data.js) were NOT modified.\n"
+                "Pass `python prepare_data.py --preview` explicitly to write a synthetic preview to data/preview/.",
+                file=sys.stderr,
+            )
+            return 2
         print(f"Found raw Reese Craigslist file: {RAW_REESE}")
         df, log, meta_extra = process_real_reese(RAW_REESE)
-    else:
-        print(f"Raw Reese file not found at {RAW_REESE}; generating calibrated preview dataset (1,633 rows).")
-        df, log, meta_extra = build_calibrated_preview()
+        out_dir = OUT
+        csv_name = "reese_clean.csv"
+        rep_name = "cleaning_report.json"
+        cg_name = "cargurus_summary.json"
+        js_path = PUBLIC_DIR / "data.js"
+        second_src = build_second_source(RAW_MITAL, False)
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    js_path.parent.mkdir(parents=True, exist_ok=True)
 
     # Finalize cleaning report
     prev = None
@@ -570,11 +616,9 @@ def main() -> None:
         row["rows_removed"] = 0 if prev is None else prev - row["rows_after"]
         prev = row["rows_after"]
 
-    df.to_csv(OUT / "reese_clean.csv", index=False)
-    (OUT / "cleaning_report.json").write_text(json.dumps(log, indent=2), encoding="utf-8")
-
-    second_src = build_second_source(RAW_MITAL, meta_extra["isPreview"])
-    (OUT / "cargurus_summary.json").write_text(json.dumps(second_src, indent=2), encoding="utf-8")
+    df.to_csv(out_dir / csv_name, index=False)
+    (out_dir / rep_name).write_text(json.dumps(log, indent=2), encoding="utf-8")
+    (out_dir / cg_name).write_text(json.dumps(second_src, indent=2), encoding="utf-8")
 
     # Build columnar payload for browser + Node core.js
     states_lv = sorted(df["state"].unique().tolist())
@@ -585,7 +629,7 @@ def main() -> None:
 
     sample_clean = df.head(6).to_dict("records")
 
-    source_label = "Austin Reese Kaggle (U.S. Craigslist)" if not meta_extra["isPreview"] else "Austin Reese Kaggle v10 (U.S. Craigslist)"
+    source_label = "Austin Reese Kaggle (Fall 2026 Craigslist extract)" if not meta_extra["isPreview"] else "Austin Reese Kaggle v10 (U.S. Craigslist)"
 
     payload = {
         "meta": {
@@ -603,6 +647,8 @@ def main() -> None:
             "totalRawReese": int(meta_extra["totalRawReese"]),
             "beforeDedupCount": int(meta_extra["beforeDedupCount"]),
             "minPriceSensitivity": {
+                "min500BeforeDedup": int(meta_extra["min500BeforeDedup"]),
+                "min2000BeforeDedup": int(meta_extra["min2000BeforeDedup"]),
                 "min500Count": int(meta_extra["min500Count"]),
                 "min2000Count": int(len(df)),
             },
@@ -634,7 +680,7 @@ def main() -> None:
         "sample": {"clean": sample_clean},
     }
 
-    (ROOT / "data.js").write_text("window.BEYOND_FORD = " + json.dumps(payload, separators=(",", ":")) + ";\n", encoding="utf-8")
+    js_path.write_text("window.BEYOND_FORD = " + json.dumps(payload, separators=(",", ":")) + ";\n", encoding="utf-8")
 
     print(f"Prepared {len(df):,} rows across {df['state'].nunique()} states/DC ({df['posted_date'].min()} to {df['posted_date'].max()})")
     print(f"Condition Unknown: {payload['meta']['missingConditionCount']}, Missing VIN: {payload['meta']['missingVinCount']}")
@@ -649,7 +695,8 @@ def main() -> None:
     if second_src.get("available"):
         cg_tot = sum(x["total"] for x in second_src["models"])
         print(f"Second source ({second_src['name']}, {second_src['dateLabel']}): {cg_tot:,} filtered listings (isPreview={second_src['isPreview']})")
-    print(f"Wrote {OUT / 'reese_clean.csv'} and {ROOT / 'data.js'}")
+    print(f"Wrote {out_dir / csv_name} and {js_path}")
+    return 0
 
 
 if __name__ == "__main__":
