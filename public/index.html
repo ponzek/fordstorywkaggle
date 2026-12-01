@@ -9,21 +9,23 @@
 <body>
 
 <header class="masthead">
-  <button class="btn theme-btn" id="theme-btn" aria-label="Switch between light and dark theme">Dark theme</button>
-  <h1>Beyond Ford</h1>
-  <p class="subtitle">Exploring Affordable Used-Car Alternatives in the United States</p>
-  <p class="lede">
-    Compare <strong>five U.S. compact SUVs</strong> (2016–2019, ≤125,000 mi, clean title) against the <strong>Ford Escape</strong>
-    across budget fit, price spread, model years, mileage, matched gaps, regions, condition, fuel cost, and listings.
-  </p>
-  <div class="trust-bar" id="trust-bar"></div>
-  <nav class="act-nav" aria-label="Jump to story acts">
-    <a href="#act-1">Act 1: Budget &amp; Spread (1–3)</a>
-    <a href="#act-2">Act 2: Mileage, Gaps &amp; Regions (4–6)</a>
-    <a href="#act-3">Act 3: Condition, Fuel &amp; Listings (7–9)</a>
-    <a href="#ai-explainer">AI Explainer</a>
-  </nav>
-  <div class="preview-banner" id="preview-banner" hidden></div>
+  <div class="masthead-inner">
+    <button class="btn theme-btn" id="theme-btn" aria-label="Switch between light and dark theme">Dark theme</button>
+    <h1>Beyond Ford</h1>
+    <p class="subtitle">Exploring Affordable Used-Car Alternatives in the United States</p>
+    <p class="lede">
+      Compare <strong>five U.S. compact SUVs</strong> (2016–2019, ≤125,000 mi, clean title) against the <strong>Ford Escape</strong>
+      across budget fit, price spread, model years, mileage, matched gaps, regions, condition, fuel cost, and listings.
+    </p>
+    <div class="trust-bar" id="trust-bar"></div>
+    <nav class="act-nav" aria-label="Jump to story acts">
+      <a href="#act-1" class="active" aria-current="true">Act 1: Budget &amp; Spread (1–3)</a>
+      <a href="#act-2">Act 2: Mileage, Gaps &amp; Regions (4–6)</a>
+      <a href="#act-3">Act 3: Condition, Fuel &amp; Listings (7–9)</a>
+      <a href="#ai-explainer">AI Explainer</a>
+    </nav>
+    <div class="preview-banner" id="preview-banner" hidden></div>
+  </div>
 </header>
 
 <div class="filterbar" id="filterbar" role="region" aria-label="Shared filters and budget playback">
@@ -71,7 +73,7 @@
     <span class="spacer"></span>
     <span class="flabel" id="match-count" aria-live="polite"></span>
     <button class="btn ai-btn" id="open-ai-btn">Explain + Best Case</button>
-    <button class="btn" id="reset-all">Reset everything</button>
+    <button type="button" class="btn-link" id="reset-all">Reset everything</button>
   </div>
   <div class="filter-warn" id="filter-warn" hidden role="alert"></div>
 </div>

@@ -369,6 +369,38 @@
   });
   sec('7. References and data citations', [ul]);
 
+  // ---------- Active Act tab tracking ----------
+  const actTargets = [...document.querySelectorAll('.act-nav a')].map((a) => {
+    const id = (a.getAttribute('href') || '').slice(1);
+    return { link: a, id, el: document.getElementById(id) };
+  }).filter((x) => x.el);
+
+  function setActiveAct(id) {
+    actTargets.forEach((item) => {
+      const on = item.id === id;
+      item.link.classList.toggle('active', on);
+      if (on) item.link.setAttribute('aria-current', 'true');
+      else item.link.removeAttribute('aria-current');
+    });
+  }
+
+  actTargets.forEach((item) => {
+    item.link.addEventListener('click', () => setActiveAct(item.id));
+  });
+
+  if (actTargets.length) {
+    const syncActOnScroll = () => {
+      const threshold = 160;
+      let activeId = actTargets[0].id;
+      for (const item of actTargets) {
+        if (item.el.getBoundingClientRect().top <= threshold) activeId = item.id;
+      }
+      setActiveAct(activeId);
+    };
+    window.addEventListener('scroll', syncActOnScroll, { passive: true });
+    syncActOnScroll();
+  }
+
   renderModelControls();
   syncFilterBar();
   renderInsights();
