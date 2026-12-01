@@ -128,11 +128,18 @@
   // ---------- Budget animation ($10,000 -> $20,000 in $2,500 steps every 1.5s) ----------
   const ANIM_STEPS = [10000, 12500, 15000, 17500, 20000];
   let animTimer = 0;
+  let capHookTimers = [];
   const playBtn = $('anim-play');
   const stepBtn = $('anim-step');
   const backBtn = $('anim-back');
 
+  function clearCapHook() {
+    capHookTimers.forEach(clearTimeout);
+    capHookTimers = [];
+  }
+
   function stopAnim() {
+    clearCapHook();
     if (animTimer) { clearInterval(animTimer); animTimer = 0; }
     if (State.s.animPlaying) State.set({ animPlaying: false });
     playBtn.textContent = 'Play $10k–$20k';
@@ -404,4 +411,89 @@
   renderModelControls();
   syncFilterBar();
   renderInsights();
+
+  // ---------- 4-second intro sweep & counter reveal (once per session, respects reduced motion) ----------
+  (function initIntro() {
+    const intro = document.getElementById('intro');
+    if (!intro) return;
+
+    const reduce = UI.reducedMotion();
+    let seen = false;
+    try { seen = Boolean(sessionStorage.getItem('introSeen')); } catch (_) { seen = false; }
+    if (reduce || seen) {
+      intro.remove();
+      return;
+    }
+
+    const nTotalEl = document.getElementById('n-total');
+    const nBudgetEl = document.getElementById('n-budget');
+    const totalCount = D.meta.rows;
+    const under15kCount = core.filterEligible(
+      core.filterPool({
+        models: D.levels.model,
+        yearMin: 2016,
+        yearMax: 2019,
+        mileMin: 0,
+        mileMax: 125000,
+        region: null,
+        condition: null,
+      }),
+      15000
+    ).length;
+
+    const rafs = [];
+    const timers = [];
+    let finished = false;
+
+    function countUp(el, to, start, dur) {
+      if (!el) return;
+      timers.push(setTimeout(() => {
+        const t0 = performance.now();
+        (function tick(now) {
+          if (finished) return;
+          const p = Math.min((now - t0) / dur, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = fmt.n(Math.round(to * eased));
+          if (p < 1) rafs.push(requestAnimationFrame(tick));
+        })(t0);
+      }, start));
+    }
+
+    function playCapHook(setCap) {
+      clearCapHook();
+      const steps = [10000, 12500, 15000, 17500, 20000, 15000];
+      steps.forEach((v, i) => {
+        capHookTimers.push(setTimeout(() => setCap(v), 600 + i * 450));
+      });
+    }
+
+    function onKeyDown(e) {
+      if (e.key === 'Escape') finish(true);
+    }
+
+    function finish(skipped) {
+      if (finished) return;
+      finished = true;
+      rafs.forEach(cancelAnimationFrame);
+      timers.forEach(clearTimeout);
+      document.removeEventListener('keydown', onKeyDown);
+      try { sessionStorage.setItem('introSeen', '1'); } catch (_) {}
+      intro.classList.add('done');
+      setTimeout(() => intro.remove(), 700);
+      const budgetEl = document.getElementById('f-budget');
+      if (budgetEl && budgetEl.focus) budgetEl.focus({ preventScroll: true });
+      if (!skipped) {
+        playCapHook((v) => State.set({ budget: v }));
+      }
+    }
+
+    requestAnimationFrame(() => intro.classList.add('play'));
+    countUp(nTotalEl, totalCount, 100, 1400);
+    countUp(nBudgetEl, under15kCount, 1700, 900);
+    timers.push(setTimeout(() => finish(false), 4000));
+
+    const skipBtn = document.getElementById('intro-skip');
+    if (skipBtn) skipBtn.addEventListener('click', () => finish(true));
+    document.addEventListener('keydown', onKeyDown);
+  })();
 })();

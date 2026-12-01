@@ -3,19 +3,32 @@
 
 :root {
   color-scheme: light;
-  --page: #F6F4EF;
-  --surface: #FCFBF8;
-  --ink: #1F2933;
-  --ink-2: #3E4C59;
-  --ink-3: #4B5563;
-  --heading: #102A43;
-  --grid: #E2E8F0;
+  /* Requested unified theme tokens */
+  --bg: #F6F4EF;
+  --surface: #FFFFFF;
+  --surface-2: #EEEBE4;
+  --border: #DAD6CC;
+  --text-strong: #1B2535;
+  --text: #2E3A4B;
+  --text-muted: #5C6879;
+  --accent: #1D4ED8;
+  --cap: #C26A00;
+  --good: #15803D;
+  --over: #9AA3AF;
+
+  /* App & D3 semantic aliases */
+  --page: var(--bg);
+  --ink: var(--text);
+  --ink-2: var(--text);
+  --ink-3: var(--text-muted);
+  --heading: var(--text-strong);
+  --grid: var(--border);
   --axis: #94A3B8;
-  --border: #E2E8F0;
-  --ring: #CBD5E1;
-  --wash: rgba(31, 41, 51, 0.055);
-  --s1: #2563EB;
-  --s1-hover: #1D4ED8;
+  --ring: var(--border);
+  --wash: rgba(46, 58, 75, 0.055);
+  --s1: var(--accent);
+  --s1-btn: #1D4ED8;
+  --s1-hover: #1E40AF;
   --s2: #C2410C;
   --s3: #0F766E;
   --m0: #0F766E;
@@ -28,34 +41,46 @@
   /* Toyota RAV4 (violet) */
   --m4: #B45309;
   /* Nissan Rogue (bronze) */
-  --budget: #B45309;
-  --pos: #2563EB;
+  --budget: var(--cap);
+  --pos: var(--accent);
   --neg: #DC2626;
-  --mid: #EDEAE2;
+  --mid: var(--surface-2);
   --ramp-lo: #93C5FD;
   --ramp-hi: #1E3A8A;
-  --good-text: #047857;
+  --good-text: var(--good);
   --warn-bg: color-mix(in srgb, #F59E0B 16%, var(--surface));
-  --header-band: linear-gradient(135deg, rgba(37, 99, 235, 0.085), rgba(20, 27, 38, 0.04));
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --header-band: linear-gradient(135deg, rgba(29, 78, 216, 0.075), rgba(20, 27, 38, 0.045));
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
-    --page: #141B26;
-    --surface: #1C2534;
-    --ink: #DDE3EA;
-    --ink-2: #B6C2D1;
-    --ink-3: #9BA9BC;
-    --heading: #F1F5F9;
-    --grid: #283548;
+    --bg: #141B26;
+    --surface: #1B2433;
+    --surface-2: #232E41;
+    --border: #2F3B50;
+    --text-strong: #E8EDF3;
+    --text: #CDD5DF;
+    --text-muted: #94A0B2;
+    --accent: #6EA0FF;
+    --cap: #F2A33A;
+    --good: #4ADE80;
+    --over: #556075;
+
+    --page: var(--bg);
+    --ink: var(--text);
+    --ink-2: var(--text);
+    --ink-3: var(--text-muted);
+    --heading: var(--text-strong);
+    --grid: var(--border);
     --axis: #475569;
-    --border: #2D3B4E;
-    --ring: #36475E;
-    --wash: rgba(221, 227, 234, 0.075);
-    --s1: #2563EB;
-    --s1-hover: #1D4ED8;
+    --ring: var(--border);
+    --wash: rgba(205, 213, 223, 0.075);
+    --s1: var(--accent);
+    --s1-btn: #1D4ED8;
+    --s1-hover: #2563EB;
     --s2: #EA580C;
     --s3: #14B8A6;
     --m0: #14B8A6;
@@ -63,32 +88,43 @@
     --m2: #FB923C;
     --m3: #A78BFA;
     --m4: #F59E0B;
-    --budget: #F59E0B;
-    --pos: #60A5FA;
+    --budget: var(--cap);
+    --pos: var(--accent);
     --neg: #F87171;
-    --mid: #243042;
+    --mid: var(--surface-2);
     --ramp-lo: #1E3A8A;
     --ramp-hi: #93C5FD;
-    --good-text: #34D399;
+    --good-text: var(--good);
     --header-band: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(15, 23, 42, 0.45));
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #141B26;
-  --surface: #1C2534;
-  --ink: #DDE3EA;
-  --ink-2: #B6C2D1;
-  --ink-3: #9BA9BC;
-  --heading: #F1F5F9;
-  --grid: #283548;
+  --bg: #141B26;
+  --surface: #1B2433;
+  --surface-2: #232E41;
+  --border: #2F3B50;
+  --text-strong: #E8EDF3;
+  --text: #CDD5DF;
+  --text-muted: #94A0B2;
+  --accent: #6EA0FF;
+  --cap: #F2A33A;
+  --good: #4ADE80;
+  --over: #556075;
+
+  --page: var(--bg);
+  --ink: var(--text);
+  --ink-2: var(--text);
+  --ink-3: var(--text-muted);
+  --heading: var(--text-strong);
+  --grid: var(--border);
   --axis: #475569;
-  --border: #2D3B4E;
-  --ring: #36475E;
-  --wash: rgba(221, 227, 234, 0.075);
-  --s1: #2563EB;
-  --s1-hover: #1D4ED8;
+  --ring: var(--border);
+  --wash: rgba(205, 213, 223, 0.075);
+  --s1: var(--accent);
+  --s1-btn: #1D4ED8;
+  --s1-hover: #2563EB;
   --s2: #EA580C;
   --s3: #14B8A6;
   --m0: #14B8A6;
@@ -96,13 +132,13 @@
   --m2: #FB923C;
   --m3: #A78BFA;
   --m4: #F59E0B;
-  --budget: #F59E0B;
-  --pos: #60A5FA;
+  --budget: var(--cap);
+  --pos: var(--accent);
   --neg: #F87171;
-  --mid: #243042;
+  --mid: var(--surface-2);
   --ramp-lo: #1E3A8A;
   --ramp-hi: #93C5FD;
-  --good-text: #34D399;
+  --good-text: var(--good);
   --header-band: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(15, 23, 42, 0.45));
 }
 
@@ -123,18 +159,25 @@ html {
 
 body {
   margin: 0;
-  background: var(--page);
-  color: var(--ink);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font);
   font-size: 16px;
   line-height: 1.55;
+  font-feature-settings: "tnum" 1;
   -webkit-font-smoothing: antialiased;
+}
+
+code,
+pre {
+  font-family: var(--font-mono);
 }
 
 h1,
 h2,
 h3,
 h4 {
+  color: var(--text-strong);
   line-height: 1.15;
   letter-spacing: -0.02em;
   margin: 0;
@@ -405,8 +448,8 @@ select,
 }
 
 .btn.ai-btn {
-  background: var(--s1);
-  border-color: var(--s1);
+  background: var(--s1-btn);
+  border-color: var(--s1-btn);
   color: #FFFFFF;
   font-weight: 600;
 }
@@ -1111,7 +1154,7 @@ details.table-view summary {
 
 .method code,
 .method pre {
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 12.5px;
 }
 
@@ -1163,5 +1206,124 @@ footer {
   .theme-btn {
     position: static;
     margin: 0 0 12px;
+  }
+}
+
+/* ---------- 4-second budget-sweep & counter intro overlay ---------- */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text-strong);
+  transition: opacity 0.6s ease;
+}
+
+#intro.done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#intro-skip {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+
+#intro-skip:hover {
+  color: var(--text-strong);
+  background: var(--wash);
+}
+
+#intro-skip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.intro-inner {
+  text-align: center;
+  width: min(560px, 86vw);
+}
+
+.intro-count {
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.intro-sub {
+  font-size: 1.25rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+  opacity: 0;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.intro-track {
+  position: relative;
+  height: 2px;
+  margin: 1.75rem 0;
+  background: var(--border);
+}
+
+.intro-cap {
+  position: absolute;
+  inset: -1px 0;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--cap) 0 10px, transparent 10px 18px);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.intro-title {
+  font-size: clamp(2rem, 7vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+  margin: 0;
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+#intro.play .intro-cap {
+  animation: intro-sweep 1.4s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+#intro.play .intro-sub {
+  animation: intro-fade 0.5s 1.7s forwards;
+}
+
+#intro.play .intro-title {
+  animation: intro-rise 0.7s 2.6s forwards;
+}
+
+@keyframes intro-sweep {
+  to { transform: scaleX(1); }
+}
+
+@keyframes intro-fade {
+  to { opacity: 1; }
+}
+
+@keyframes intro-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #intro {
+    display: none;
   }
 }
